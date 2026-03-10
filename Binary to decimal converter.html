@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Base Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .calculator {
+            background: #16213e;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 400px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #e94560;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #0f3460;
+            color: #fff;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: 2px solid #e94560;
+        }
+        .result {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .result-label {
+            color: #aaa;
+            font-size: 14px;
+        }
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e94560;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h2>Base Converter</h2>
+        
+        <div class="input-group">
+            <label>Base 10 (Decimal)</label>
+            <input type="text" id="decimal" placeholder="Enter decimal number" oninput="convertFromDecimal()">
+        </div>
+        
+        <div class="input-group">
+            <label>Base 2 (Binary)</label>
+            <input type="text" id="binary" placeholder="Enter binary (0s and 1s)" oninput="convertFromBinary()">
+        </div>
+        
+        <div class="result">
+            <div class="result-label">Result</div>
+            <div class="result-value" id="result">-</div>
+        </div>
+    </div>
+    
+    <script>
+        function decimalToBinary(decimal) {
+            if (decimal === 0) return "0";
+            var negative = decimal < 0;
+            decimal = Math.abs(decimal);
+            var binary = "";
+            while (decimal > 0) {
+                binary = (decimal % 2) + binary;
+                decimal = Math.floor(decimal / 2);
+            }
+            return negative ? "-" + binary : binary;
+        }
+        
+        function binaryToDecimal(binary) {
+            binary = binary.replace("-", "");
+            if (!/^[01]+$/.test(binary)) {
+                throw new Error("Invalid binary");
+            }
+            var decimal = 0;
+            for (var i = 0; i < binary.length; i++) {
+                if (binary[binary.length - 1 - i] === "1") {
+                    decimal += Math.pow(2, i);
+                }
+            }
+            return decimal;
+        }
+        
+        function convertFromDecimal() {
+            var value = document.getElementById("decimal").value.trim();
+            var resultDiv = document.getElementById("result");
+            
+            if (value === "") {
+                document.getElementById("binary").value = "";
+                resultDiv.textContent = "-";
+                return;
+            }
+            
+            var num = parseInt(value);
+            
+            if (isNaN(num) || !isFinite(num)) {
+                resultDiv.textContent = "Invalid input";
+                return;
+            }
+            
+            var binary = decimalToBinary(num);
+            document.getElementById("binary").value = binary;
+            resultDiv.textContent = value + " (10) = " + binary + " (2)";
+        }
+        
+        function convertFromBinary() {
+            var value = document.getElementById("binary").value.trim();
+            var resultDiv = document.getElementById("result");
+            
+            if (value === "") {
+                document.getElementById("decimal").value = "";
+                resultDiv.textContent = "-";
+                return;
+            }
+            
+            if (!/^[01-]+$/.test(value)) {
+                resultDiv.textContent = "Invalid binary";
+                return;
+            }
+            
+            try {
+                var decimal = binaryToDecimal(value);
+                document.getElementById("decimal").value = decimal;
+                resultDiv.textContent = value + " (2) = " + decimal + " (10)";
+            } catch (e) {
+                resultDiv.textContent = "Invalid binary";
+            }
+        }
+    </script>
+</body>
+</html>
